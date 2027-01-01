@@ -175,6 +175,26 @@
       .dot { width: 20px; height: 20px; }
       .tlegend { grid-template-columns: 1fr; }
     }
+    .truck { margin-top: 34px; }
+    .truck h2 { margin: 0 0 14px 6px; font-size: 22px; letter-spacing: .04em; }
+    .stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .stop, .route { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; box-shadow: 4px 4px 0 rgba(64, 80, 90, .12); }
+    .stop { padding: 14px 16px; }
+    .stop.now { background: #f4e6b8; }
+    .stop-time { font-size: 24px; font-weight: 700; }
+    .stop-place { margin: 2px 0 8px; font-size: 16px; }
+    .stop-state { font-size: 15px; font-weight: 700; }
+    .stop-meta { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .truck a { color: inherit; text-underline-offset: 3px; }
+    .route { margin-top: 14px; }
+    .route summary { padding: 12px 16px; cursor: pointer; font-size: 15px; line-height: 1.5; }
+    .route ol { margin: 0; padding: 0 16px 12px; list-style: none; }
+    .route li { display: flex; gap: 12px; padding: 7px 8px; border-top: 1.5px dashed rgba(64, 80, 90, .25); font-size: 14px; }
+    .route li.mine { font-weight: 700; }
+    .route li.here { background: #f4e6b8; }
+    .route time { flex: 0 0 auto; }
+    .truck-src { margin: 10px 6px 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) { .stops { grid-template-columns: 1fr; gap: 12px; } }
     @media print {
       body { background: white; }
       .shell { width: 100%; padding: 12px; }
@@ -207,6 +227,75 @@
       document.querySelectorAll('#tgrid [data-d]').forEach(function (el) {
         if (+el.dataset.d === new Date().getDay()) el.classList.add('today');
       });
+    </script>
+    <section class="truck" aria-label="垃圾車時間與路線">
+      <h2>垃圾車到站時間</h2>
+      <div class="stops" id="stops"></div>
+      <div id="routes"></div>
+      <p class="truck-src">車輛位置依環保局班表推算，不是 GPS 定位。</p>
+    </section>
+    <script>
+      (function () {
+        var ROUTES = [{"name":"文林-4","stops":[["1820","1825","中山北路5段735號前",25.09851,121.5269],["1829","1834","中山北路5段685號",25.09706,121.52731],["1836","1841","中正路188號前",25.09581,121.52728],["1842","1857","中正路214號前",25.09552,121.52627],["1858","1905","中正路236號左前方",25.09536,121.52538],["1907","1912","中正路249號",25.09504,121.52513],["1913","1918","中正路219號",25.09533,121.52639],["1940","1945","前街9號對面（捷運橋下）",25.09752,121.52497],["1950","1955","文林路594巷2號",25.09854,121.52406]],"mine":["中山北路5段735號前"]},{"name":"文林-1","stops":[["2010","2015","中山北路5段463號前",25.09212,121.52751],["2020","2025","中山北路5段86號前",25.08408,121.52576],["2029","2032","中山北路5段282巷口",25.08766,121.52719],["2036","2041","福林路82號前",25.09547,121.53079],["2043","2048","至善路1段138巷2號前",25.09718,121.53992],["2049","2054","至善路1段138巷17號",25.09643,121.54118],["2058","2103","臨溪路72號",25.09451,121.54611],["2107","2112","福林路329號",25.09884,121.53581],["2113","2118","福林路197號前",25.09699,121.5329],["2119","2124","雨農路19號前",25.09802,121.53227],["2125","2130","雨農路9號前",25.09734,121.53214],["2131","2136","志成街口",25.09628,121.53025],["2137","2142","中正路116號前",25.09623,121.52913],["2143","2148","中山北路5段620號前",25.09667,121.52781],["2149","2154","中山北路5段702號前",25.0978,121.52749],["2155","2200","中山北路5段754號前",25.09959,121.52698],["2202","2208","中山北路5段511號前",25.09374,121.52784]],"mine":["中山北路5段620號前","中山北路5段754號前"]}];
+        function min(t) { return +t.slice(0, 2) * 60 + +t.slice(2); }
+        function hm(t) { return t.slice(0, 2) + ':' + t.slice(2); }
+        function map(s) { return 'https://www.google.com/maps/search/?api=1&query=' + s[3] + ',' + s[4]; }
+        function wait(m) { return (m >= 60 ? Math.floor(m / 60) + ' 小時 ' : '') + (m % 60 ? m % 60 + ' 分' : ''); }
+        // 一律用台灣時間（UTC+8）
+        function taipei() {
+          var d = new Date(Date.now() + 8 * 3600000);
+          return { day: d.getUTCDay(), m: d.getUTCHours() * 60 + d.getUTCMinutes() };
+        }
+        function off(day) { return day === 0 || day === 3; }
+        function stopState(s, n) {
+          if (off(n.day)) return '今天停收';
+          if (n.m < min(s[0])) return '還有 ' + wait(min(s[0]) - n.m).trim();
+          if (n.m < min(s[1])) return '現在應該在這站';
+          return '今天已經離開';
+        }
+        function where(r, n) {
+          var S = r.stops;
+          if (off(n.day)) return { i: -1, t: '今天停收' };
+          if (n.m < min(S[0][0])) return { i: -1, t: '還沒開始，第一站 ' + hm(S[0][0]) };
+          for (var i = 0; i < S.length; i++) {
+            if (n.m < min(S[i][0])) return { i: -1, t: '正往「' + S[i][2] + '」' };
+            if (n.m < min(S[i][1])) return { i: i, t: '大約在「' + S[i][2] + '」' };
+          }
+          return { i: -1, t: '今天已經收完' };
+        }
+        var stops = document.getElementById('stops'), routes = document.getElementById('routes'), ups = [];
+        ROUTES.forEach(function (r) {
+          r.stops.forEach(function (s) {
+            if (r.mine.indexOf(s[2]) < 0) return;
+            var el = document.createElement('article');
+            el.className = 'stop';
+            el.innerHTML = '<div class="stop-time">' + hm(s[0]) + '–' + hm(s[1]) + '</div><div class="stop-place">' + s[2] +
+              '</div><div class="stop-state"></div><div class="stop-meta">' + r.name + ' 路線・<a target="_blank" rel="noopener" href="' + map(s) + '">看地圖</a></div>';
+            stops.appendChild(el);
+            ups.push(function (n) {
+              var t = stopState(s, n);
+              el.querySelector('.stop-state').textContent = t;
+              el.classList.toggle('now', t === '現在應該在這站');
+            });
+          });
+          var d = document.createElement('details');
+          d.className = 'route';
+          d.innerHTML = '<summary><b>' + r.name + ' 路線</b>：<span></span></summary><ol>' + r.stops.map(function (s) {
+            return '<li class="' + (r.mine.indexOf(s[2]) < 0 ? '' : 'mine') + '"><time>' + hm(s[0]) + '–' + hm(s[1]) +
+              '</time><a target="_blank" rel="noopener" href="' + map(s) + '">' + s[2] + '</a></li>';
+          }).join('') + '</ol>';
+          routes.appendChild(d);
+          ups.push(function (n) {
+            var w = where(r, n);
+            d.querySelector('summary span').textContent = w.t;
+            d.querySelectorAll('li').forEach(function (li, i) { li.classList.toggle('here', i === w.i); });
+          });
+        });
+        function tick() { var n = taipei(); ups.forEach(function (f) { f(n); }); }
+        tick();
+        setInterval(tick, 15000);
+        document.addEventListener('visibilitychange', tick);
+      })();
     </script>
   </main>
 </body>
