@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f2e7">
-  <title>115-1 課表</title>
+  <title>台北市垃圾．資源回收</title>
   <style>
     :root {
       --ink: #26333c;
@@ -150,7 +150,7 @@
       .time { font-size: 13px; }
       .meta { font-size: 13px; }
     }
-    .trash { margin-top: 36px; }
+    .trash { margin-top: 0; }
     .trash h2 { display: inline-block; margin: 0 0 14px 6px; font-size: 22px; letter-spacing: .04em; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 6px; text-underline-offset: -2px; text-decoration-skip-ink: none; }
     .tgrid { display: grid; grid-template-columns: minmax(70px, 1.5fr) repeat(7, minmax(0, 1fr)); background: var(--panel); border: 2px solid var(--line); border-radius: 18px 11px 16px 12px / 12px 18px 11px 17px; box-shadow: 4px 4px 0 rgba(64, 80, 90, .12); overflow: hidden; }
     .tgrid > div { display: flex; align-items: center; justify-content: center; min-height: 54px; border-bottom: 1.5px dashed rgba(64, 80, 90, .3); font-size: 15px; }
@@ -189,25 +189,11 @@
 <body>
   <main class="shell">
     <header>
-      <h1>115-1 課表</h1>
+      <h1>台北市垃圾．資源回收</h1>
       <img class="bull" src="assets/yellow-bull.png" alt="蓄勢衝刺的黃色手繪公牛">
     </header>
 
-    <section class="week" aria-label="每週課表">
-      <article class="day">
-        <div class="day-head"><h2>星期一</h2></div>
-        <section class="course"><div class="time">12:20–15:10</div><h3>日本近代史</h3><div class="meta"><span><b class="icon">老師</b>曾寶滿</span><span><b class="icon">教室</b>博雅 302</span></div></section>
-        <section class="course"><div class="time">15:30–17:20</div><h3>日本政治探討</h3><div class="meta"><span><b class="icon">老師</b>何思慎</span><span><b class="icon">教室</b>普 302</span></div></section>
-      </article>
-
-      <article class="day">
-        <div class="day-head"><h2>星期四</h2></div>
-        <section class="course"><div class="time">10:20–13:10</div><h3>日本史</h3><div class="meta"><span><b class="icon">老師</b>郭珮君</span><span><b class="icon">教室</b>綜 603</span></div></section>
-      </article>
-    </section>
-
     <section class="trash" aria-label="台北市垃圾與資源回收">
-      <h2>台北市垃圾．資源回收</h2>
       <div class="tgrid" id="tgrid"><div class="h"></div><div class="h c0 " data-d="1">一</div><div class="h c1 " data-d="2">二</div><div class="h c2 off" data-d="3">三</div><div class="h c3 " data-d="4">四</div><div class="h c4 " data-d="5">五</div><div class="h c5 " data-d="6">六</div><div class="h c6 off" data-d="0">日</div><div class="r">🗑️ 垃圾</div><div class="" data-d="1"><i class="dot" style="--c:#9aa5ab"></i></div><div class="" data-d="2"><i class="dot" style="--c:#9aa5ab"></i></div><div class="off" data-d="3"></div><div class="" data-d="4"><i class="dot" style="--c:#9aa5ab"></i></div><div class="" data-d="5"><i class="dot" style="--c:#9aa5ab"></i></div><div class="" data-d="6"><i class="dot" style="--c:#9aa5ab"></i></div><div class="off" data-d="0"></div><div class="r">🍚 廚餘</div><div class="" data-d="1"><i class="dot" style="--c:#8fbf7a"></i></div><div class="" data-d="2"><i class="dot" style="--c:#8fbf7a"></i></div><div class="off" data-d="3"><span class="off-t">停收</span></div><div class="" data-d="4"><i class="dot" style="--c:#8fbf7a"></i></div><div class="" data-d="5"><i class="dot" style="--c:#8fbf7a"></i></div><div class="" data-d="6"><i class="dot" style="--c:#8fbf7a"></i></div><div class="off" data-d="0"><span class="off-t">停收</span></div><div class="r">📄 平面類</div><div class="" data-d="1"><i class="dot" style="--c:#6fa8d6"></i></div><div class="" data-d="2"></div><div class="off" data-d="3"></div><div class="" data-d="4"></div><div class="" data-d="5"><i class="dot" style="--c:#6fa8d6"></i></div><div class="" data-d="6"></div><div class="off" data-d="0"></div><div class="r">🥤 立體類</div><div class="" data-d="1"></div><div class="" data-d="2"><i class="dot" style="--c:#e8a25c"></i></div><div class="off" data-d="3"></div><div class="" data-d="4"><i class="dot" style="--c:#e8a25c"></i></div><div class="" data-d="5"></div><div class="" data-d="6"><i class="dot" style="--c:#e8a25c"></i></div><div class="off" data-d="0"></div><div class="r last">🔋 其他類</div><div class=" last" data-d="1"><i class="dot" style="--c:#c08bc9"></i></div><div class=" last" data-d="2"><i class="dot" style="--c:#c08bc9"></i></div><div class="off last" data-d="3"></div><div class=" last" data-d="4"><i class="dot" style="--c:#c08bc9"></i></div><div class=" last" data-d="5"><i class="dot" style="--c:#c08bc9"></i></div><div class=" last" data-d="6"><i class="dot" style="--c:#c08bc9"></i></div><div class="off last" data-d="0"></div></div>
       <div class="tlegend">
         <span>📄 <b>平面類</b>：廢紙、舊書、乾淨舊衣、乾淨塑膠袋</span>
